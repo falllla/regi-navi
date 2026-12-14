@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레지 내비</title>
+<style>
+  body { font-family: -apple-system, sans-serif; text-align: center; padding: 24px 16px; margin: 0; }
+  h2 { margin: 0 0 4px; }
+  .sub { color: #666; margin: 0 0 18px; }
+  .btn { display: block; width: 100%; box-sizing: border-box; padding: 16px; margin: 10px 0; border: 0;
+         border-radius: 12px; font-size: 18px; font-weight: bold; text-decoration: none; color: #fff; }
+  .go { background: #03c75a; }
+  .copy { background: #555; }
+  textarea { width: 100%; box-sizing: border-box; height: 70px; font-size: 11px; margin-top: 6px; }
+  #m { color: #888; font-size: 13px; margin-top: 10px; }
+</style>
+</head>
+<body>
+  <h2>레지 내비</h2>
+  <p class="sub" id="label">경로</p>
+  <a class="btn go" id="go" href="#">네이버 지도 앱 열기</a>
+  <button class="btn copy" id="copy">링크 복사 (사파리 주소창에 붙여넣기)</button>
+  <textarea id="t" readonly></textarea>
+  <p id="m">앱이 자동으로 안 열리면 초록 버튼을 누르세요.</p>
+<script>
+// 사용법: index.html?n=1&u=<encodeURIComponent(nmap://route/...)>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var u = q.get('u') || '';
+  var n = q.get('n') || '';
+  var m = document.getElementById('m');
+  if (u.indexOf('nmap://route/') !== 0) {   // 네이버 지도 길찾기 링크만 허용
+    m.textContent = '잘못된 링크입니다.';
+    document.getElementById('go').style.display = 'none';
+    document.getElementById('copy').style.display = 'none';
+    return;
+  }
+  document.getElementById('label').textContent = n ? '경로 ' + n : '경로';
+  document.getElementById('go').href = u;
+  document.getElementById('t').value = u;
+
+  // 페이지가 열리면 바로 앱 호출 시도
+  setTimeout(function () { location.href = u; }, 300);
+
+  document.getElementById('copy').onclick = function () {
+    var t = document.getElementById('t');
+    t.focus(); t.select(); t.setSelectionRange(0, u.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    var done = function (r) {
+      m.textContent = r ? '복사했어요. 사파리 주소창에 붙여넣고 이동하세요.'
+                        : '자동 복사가 막혔어요. 위 칸을 길게 눌러 전체 선택 후 복사하세요.';
+    };
+    if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { done(true); }, function () { done(ok); });
+    else done(ok);
+  };
+})();
+</script>
+</body>
+</html>
